@@ -1,4 +1,4 @@
-# MPC AirLink 1.3.0
+# MPC AirLink 1.3.1
 
 Classic AirPlay / VBAN audio receiver for Akai MPC Standalone. Native VST2 instrument by **sttm**, with stereo output on its plugin track.
 
@@ -8,7 +8,7 @@ Classic AirPlay / VBAN audio receiver for Akai MPC Standalone. Native VST2 instr
 
 ## Install
 
-Requires **MPC OS 3.10.1+**. Download `mpcairlink-1.3.0-mpc.zip` from [Releases](https://github.com/sttm/mpcairlink/releases/tag/v1.3.0), extract to SD/USB root and keep this complete folder:
+Requires **MPC OS 3.10.1+**. Download `mpcairlink-1.3.1-mpc.zip` from [Releases](https://github.com/sttm/mpcairlink/releases/tag/v1.3.1), extract to SD/USB root and keep this complete folder:
 
 `VST2 Plugins/sttm - VST - MPC AirLink/`
 
@@ -40,9 +40,9 @@ With Docker Desktop running on macOS, or Docker on Linux:
 
 The Debian bookworm linux/amd64 container uses arm-linux-gnueabihf-g++ and aarch64-linux-gnu-g++, builds both VSTs and bundled helpers, runs native tests, generates the skin and validates/packages the result. First build needs network access. Outputs: `build/VST2 Plugins/` and `dist/`. Blender and image generation are not build dependencies; source artwork is included.
 
-Native tests cover parser/SPSC/SRC, UDP reordering/loss/jitter, state compatibility, fixed 24 Hz scheduling and audio while Gain changes under slow UI callbacks. Classic AirPlay PCM/encrypted ALAC loopback passed for the unchanged receiver path in 1.2.5. Version 1.3.0 changes only version metadata and the Q-Link bank outline from 1.2.5; its native/ARM builds, regression tests and skin checks passed.
+Native tests cover parser/SPSC/SRC, UDP reordering/loss/jitter, state compatibility, fixed 24 Hz scheduling and audio while Gain changes under slow UI callbacks. Classic AirPlay PCM/encrypted ALAC loopback passed for the unchanged receiver path in 1.2.5. Version 1.3.1 updates the Output label and keeps the lighting fixed as the knurled edge and pointer rotate.
 
-Historical `tested.json` records v1.0.0 on MPC Key 61 / OS 3.10.1. User feedback also confirmed the touch fix in 1.2.4. **The final 1.3.0 bank-outline change and physical Gen2 remain unverified on hardware.** Device CPU, long sessions and all network conditions are not certified.
+Historical `tested.json` records v1.0.0 on MPC Key 61 / OS 3.10.1. User feedback also confirmed the touch fix in 1.2.4. **The 1.3.1 artwork and physical Gen2 remain unverified on hardware.** Device CPU, long sessions and all network conditions are not certified.
 
 ## Implementation and licensing
 

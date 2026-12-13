@@ -25,7 +25,7 @@ class MPCAirLink final : public mpc::Plugin {
     std::atomic<uint32_t> hostResets{0};
     static mpc::PluginInfo identity() {
         mpc::PluginInfo i; i.name="MPC AirLink"; i.vendor="sttm";
-        i.uniqueId=MPC_FOURCC('A','r','L','k'); i.version=1300;
+        i.uniqueId=MPC_FOURCC('A','r','L','k'); i.version=1301;
         i.isInstrument=true; i.numInputs=0; i.numOutputs=2; return i;
     }
     void update(const airlink::Status& s) {

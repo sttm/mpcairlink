@@ -29,7 +29,7 @@ for x in (340,881):d.line((x,166,x,254),fill='#566058',width=1)
 text(d,(68,165),'STATUS',15)
 text(d,(904,165),'AUDIO FORMAT',15)
 text(d,(68,311),'SOURCE',19,WHITE)
-text(d,(610,308),'OUTPUT',22,WHITE,anchor='mm')
+text(d,(610,298),'OUTPUT',16,WHITE,anchor='mm')
 text(d,(860,343),'STEREO LEVEL',20,WHITE)
 text(d,(863,413),'L',23,WHITE,anchor='mm');text(d,(863,467),'R',23,WHITE,anchor='mm')
 for cx,cy,r in ((610,430,109),):
@@ -67,13 +67,55 @@ for n,title in enumerate(('AirPlay','VBAN')):
             for xx,hh in ((33,25),(45,43),(57,31)):bd.line((xx,48-hh/2,xx,48+hh/2),fill=ink,width=3)
         text(bd,(163,48),title.upper(),26,ink,True,'mm')
         fn=title+('_on.png' if on else '_off.png');im.save(SKIN/fn);buttons[(n,on)]=im
-# Experimental layered native knobs: one rotor contains both teeth and index.
-# Fixed RGBA lighting is a separate ordinary PNG; center has only two frames.
+# Equalize broad lighting offline, preserving the original tooth relief.
+# The spinning sprite includes the index; the directional light stays on top.
 render_dir=ROOT/'assets/airlink-layered-knob-v2';frames=2;knobs={}
+def neutral_rotor():
+    body=Image.open(render_dir/'01-static.png').convert('RGBA')
+    raw=Image.open(render_dir/'05-rotor.png').convert('RGBA')
+    ring=Image.open(render_dir/'02-neutral-ring.png').convert('RGBA')
+    # Some facets in the extracted ring have holes. Reconstruct their material
+    # before separating illumination, so rotation cannot reveal a second rim.
+    material=Image.alpha_composite(body,ring).convert('L')
+    pixels=material.load()
+    c=(raw.width-1)/2
+    inner,outer=.786*c,.936*c
+    # Estimate illumination separately at each radius, averaging neighbouring
+    # angular sectors. This preserves the bevel and fine-scale diamond pattern.
+    sectors=96
+    sums=[[0]*sectors for _ in range(math.ceil(outer-inner)+1)]
+    counts=[[0]*sectors for row in sums]
+    locations=[]
+    for y in range(raw.height):
+        for x in range(raw.width):
+            radius=math.hypot(x-c,y-c)
+            if inner<=radius<=outer:
+                row=int(radius-inner)
+                sector=(math.atan2(y-c,x-c)/math.tau%1)*sectors
+                k=int(sector)%sectors
+                sums[row][k]+=pixels[x,y];counts[row][k]+=1
+                locations.append((x,y,row,sector,radius))
+    gains=[]
+    for totals,weights in zip(sums,counts):
+        mean=sum(totals)/max(1,sum(weights))
+        gains.append([mean*sum(weights[(k+j)%sectors] for j in range(-4,5))/
+                      max(1,sum(totals[(k+j)%sectors] for j in range(-4,5))) for k in range(sectors)])
+    rotor=Image.new('RGBA',raw.size)
+    dst=rotor.load()
+    for x,y,row,sector,radius in locations:
+        pos=sector-.5;k=math.floor(pos);t=pos-k
+        gain=(1-t)*gains[row][k%sectors]+t*gains[row][(k+1)%sectors]
+        grey=min(255,round(pixels[x,y]*gain))
+        alpha=round(255*min(1,radius-inner,outer-radius))
+        dst[x,y]=(grey,grey,grey,alpha)
+    box=(raw.width//2-8,round(raw.height*.145),raw.width//2+8,raw.height//2)
+    rotor.paste(raw.crop(box),box[:2])
+    return rotor
 for name,cx,cy,size in (('output',610,430,184),):
     x,y=cx-size//2,cy-size//2;layers={}
     for layer,source in (('base','01-static'),('rotor','05-rotor'),('light','04-fixed-light')):
-        im=Image.open(render_dir/(source+'.png')).convert('RGBA').resize((size,size),Image.Resampling.LANCZOS)
+        master=neutral_rotor() if layer=='rotor' else Image.open(render_dir/(source+'.png')).convert('RGBA')
+        im=master.resize((size,size),Image.Resampling.LANCZOS)
         im.save(SKIN/f'{name}-{layer}.png');layers[layer]=im
     strip=Image.new('RGBA',(size,size*2))
     for frame,source in enumerate(('03-center-a','03-center-b')):
@@ -208,5 +250,5 @@ for cell in range(6):
     im=knob_frame('output',cell/5);sheet.paste(im,(cell*200+8,8),im)
 sheet.save(OUT/'knob-positions.png')
 rgba=sum(Image.open(f).width*Image.open(f).height*4 for f in SKIN.glob('*.png'))
-(OUT/'artwork-budget.json').write_text(json.dumps({'png_count':len(list(SKIN.glob('*.png'))),'decoded_rgba_bytes':rgba,'knob_frames':2,'knob_rendering':'native RotatingImage: shared teeth/index; fixed light; two center frames','runtime_material_rendering':False},indent=2)+'\n')
+(OUT/'artwork-budget.json').write_text(json.dumps({'png_count':len(list(SKIN.glob('*.png'))),'decoded_rgba_bytes':rgba,'knob_frames':2,'knob_rendering':'native RotatingImage: knurl and index rotate together; fixed light; two center frames','runtime_material_rendering':False},indent=2)+'\n')
 print('Physical AirLink skin generated:',SKIN,'decoded RGBA MiB:',round(rgba/1048576,2))
