@@ -51,3 +51,16 @@ C++17 / Linux POSIX. A network worker feeds a lock-free stereo SPSC; the audio c
 Project code is MIT. Distributed code also includes BSD-3-Clause, Apache-2.0 and LGPL-2.1-or-later components. Both helpers are byte-identical to the audited classic-only 1.1.1 builds; [licence audit](docs/LICENSE-AUDIT.json) documents disabled AirPlay-2 and convolution components. Source, notices and LGPL corresponding source are included/published. Font and CC0 icon notices remain in the repo/package; no font binaries ship in the plugin ZIP.
 
 UID **ArLk**, plugin ID **mpcairlink** and all historical parameter IDs/order remain stable. Legacy parameters needed for saved state remain present even when their former UI controls have been removed.
+
+
+## Support STTM
+
+MPC AirLink is free. If you’d like to support development, donations are optional.
+
+**USDT on the TON network only**
+
+```text
+UQDoXeLaj-UTL0USt6Laz9QLWiAckRKIZLKt1jK75qUJYX8O
+```
+
+Minimum deposit: 0.01 USDT. Do not send funds on another network.
